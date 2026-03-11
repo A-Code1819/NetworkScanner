@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cyber Security Network Scanner</title>
+
+<style>
+
+body{
+    background:#0f172a;
+    color:#00ff9c;
+    font-family: monospace;
+}
+
+.container{
+    width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+input, button{
+    padding:10px;
+    margin:5px;
+    background:#111827;
+    border:1px solid #00ff9c;
+    color:#00ff9c;
+}
+
+button:hover{
+    background:#00ff9c;
+    color:black;
+}
+
+#results{
+    margin-top:20px;
+    padding:10px;
+    background:#020617;
+    border:1px solid #00ff9c;
+    height:400px;
+    overflow:auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Cyber Security Network Scanner</h1>
+
+<label>Network Range</label><br>
+<input id="network" placeholder="192.168.1.0/24">
+
+<br>
+
+<label>Ports</label><br>
+<input id="ports" placeholder="1-1000">
+
+<br>
+
+<button onclick="startScan()">Start Scan</button>
+
+<div id="results">
+Waiting for scan...
+</div>
+
+</div>
+
+<script>
+
+function startScan(){
+
+let network = document.getElementById("network").value
+let ports = document.getElementById("ports").value
+
+fetch("/scan",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+network:network,
+ports:ports
+})
+})
+.then(res=>res.json())
+.then(data=>{
+
+let output=""
+
+for(let host in data){
+
+output += "<h3>"+host+"</h3>"
+
+data[host].forEach(service=>{
+output += "Port: "+service.port+"<br>"
+output += "Banner: "+service.banner+"<br>"
+
+if(service.vulnerability){
+output += "<span style='color:red'>VULNERABLE: "+service.vulnerability.cve+"</span><br>"
+}
+
+output+="<hr>"
+})
+
+}
+
+document.getElementById("results").innerHTML = output
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
